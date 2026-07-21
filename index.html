@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sevenday — A week of eating, already figured out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EFF3EA;
+    --ink:#1F2B22;
+    --olive:#6B7A54;
+    --yellow:#E8B923;
+    --tomato:#C1432E;
+    --card:#FBFAF4;
+    --line: rgba(31,43,34,0.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  @media (max-width:640px){.wrap{padding:0 20px;}}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(239,243,234,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:24px;
+    letter-spacing:-0.02em;
+  }
+  .logo span{color:var(--tomato);}
+  .nav-links{display:flex; gap:32px; font-size:15px; font-weight:500;}
+  .nav-links a{text-decoration:none; opacity:0.75; transition:opacity .2s;}
+  .nav-links a:hover{opacity:1;}
+  .nav-cta{
+    background:var(--ink); color:var(--bg);
+    padding:10px 22px; border-radius:100px;
+    font-size:14px; font-weight:600; text-decoration:none;
+    transition:transform .2s ease;
+  }
+  .nav-cta:hover{transform:translateY(-2px);}
+  @media (max-width:800px){ .nav-links{display:none;} }
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:72px 0 40px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--olive); display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow::before{content:''; width:8px; height:8px; border-radius:50%; background:var(--tomato); display:inline-block;}
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(38px, 6vw, 74px);
+    line-height:1.02;
+    letter-spacing:-0.02em;
+    max-width:920px;
+  }
+  h1 em{font-style:italic; font-weight:350; color:var(--tomato);}
+  .hero-sub{
+    margin-top:26px; max-width:520px;
+    font-size:18px; line-height:1.55; color:var(--ink); opacity:0.82;
+  }
+  .hero-actions{display:flex; align-items:center; gap:22px; margin-top:36px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--tomato); color:#fff; border:none;
+    padding:16px 30px; border-radius:100px;
+    font-size:16px; font-weight:600; font-family:inherit; cursor:pointer;
+    text-decoration:none; display:inline-block;
+    transition:transform .2s ease, box-shadow .2s ease;
+    box-shadow:0 0 0 rgba(193,67,46,0);
+  }
+  .btn-primary:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(193,67,46,0.28);}
+  .price-note{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--olive);}
+
+  /* ---------- WEEK STRIP (signature element) ---------- */
+  .week-strip{
+    margin-top:64px;
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    background:var(--card);
+  }
+  .day-card{
+    position:relative;
+    border-right:1px solid var(--line);
+    padding:18px 14px 20px;
+    min-height:280px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    cursor:default;
+    transition:background .25s ease;
+  }
+  .day-card:last-child{border-right:none;}
+  .day-label{
+    position:absolute; top:16px; left:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:0.05em; text-transform:uppercase;
+    color:var(--olive);
+  }
+  .day-meal{
+    font-family:'Fraunces', serif; font-weight:500; font-size:17px; line-height:1.25;
+    margin-bottom:8px;
+  }
+  .day-macro{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--olive);
+    opacity:0; transform:translateY(4px);
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .day-card:hover{background:#F2EFE0;}
+  .day-card:hover .day-macro{opacity:1; transform:translateY(0);}
+  .day-card:nth-child(1){background:linear-gradient(180deg, transparent 60%, rgba(232,185,35,0.16));}
+  @media (max-width:900px){
+    .week-strip{grid-template-columns:repeat(4, 1fr);}
+    .day-card:nth-child(n+5){border-top:1px solid var(--line);}
+  }
+  @media (max-width:600px){
+    .week-strip{grid-template-columns:repeat(2, 1fr);}
+    .day-card{min-height:220px;}
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{padding:96px 0;}
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .section-tag{
+    font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--tomato);
+    text-transform:uppercase; letter-spacing:0.06em; margin-bottom:14px;
+  }
+  h2{
+    font-family:'Fraunces', serif; font-weight:500;
+    font-size:clamp(28px, 4vw, 42px); letter-spacing:-0.01em; line-height:1.1;
+  }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:36px;}
+  @media (max-width:800px){.steps{grid-template-columns:1fr;}}
+  .step{border-top:1px solid var(--ink); padding-top:20px;}
+  .step-num{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--olive); margin-bottom:14px; display:block;}
+  .step h3{font-family:'Fraunces', serif; font-weight:500; font-size:22px; margin-bottom:10px;}
+  .step p{font-size:15.5px; line-height:1.6; opacity:0.8;}
+
+  /* ---------- SAMPLE / SHOWCASE ---------- */
+  .showcase{
+    background:var(--ink); color:var(--bg); border-radius:24px;
+    padding:64px 48px; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center;
+  }
+  @media (max-width:800px){.showcase{grid-template-columns:1fr; padding:40px 28px;}}
+  .showcase h2{color:var(--bg);}
+  .showcase p{opacity:0.75; margin-top:18px; line-height:1.6; font-size:16px; max-width:440px;}
+  .tag-list{display:flex; flex-wrap:wrap; gap:10px; margin-top:26px;}
+  .tag{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px;
+    border:1px solid rgba(239,243,234,0.3); padding:7px 14px; border-radius:100px;
+  }
+  .mock-card{
+    background:var(--bg); color:var(--ink); border-radius:16px; padding:28px;
+  }
+  .mock-row{display:flex; justify-content:space-between; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--line); font-size:15px;}
+  .mock-row:last-child{border-bottom:none;}
+  .mock-row .m-day{font-family:'Fraunces', serif; font-weight:500; font-size:17px;}
+  .mock-row .m-cal{font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--olive);}
+
+  /* ---------- PRICING ---------- */
+  .price-card{
+    border:1px solid var(--line); border-radius:20px; background:var(--card);
+    padding:48px; max-width:480px;
+  }
+  .price-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;}
+  .price-top .amount{font-family:'Fraunces', serif; font-size:52px; font-weight:500;}
+  .price-top .amount sup{font-family:'IBM Plex Mono', monospace; font-size:15px; font-weight:400; opacity:0.7;}
+  .price-list{margin-top:26px; display:flex; flex-direction:column; gap:14px;}
+  .price-list li{list-style:none; display:flex; gap:12px; font-size:15px; line-height:1.5;}
+  .price-list li::before{content:'—'; color:var(--tomato); flex-shrink:0;}
+  .price-card .btn-primary{width:100%; text-align:center; margin-top:30px;}
+
+  /* ---------- TESTIMONIALS ---------- */
+  .quotes{display:grid; grid-template-columns:repeat(3,1fr); gap:28px;}
+  @media (max-width:800px){.quotes{grid-template-columns:1fr;}}
+  .quote{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px;}
+  .quote p{font-size:15.5px; line-height:1.6; font-family:'Fraunces', serif; font-style:italic;}
+  .quote .who{margin-top:16px; font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--olive);}
+
+  /* ---------- FAQ ---------- */
+  .faq-item{border-top:1px solid var(--line); padding:22px 0;}
+  .faq-item:last-child{border-bottom:1px solid var(--line);}
+  .faq-q{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Fraunces', serif; font-size:19px; font-weight:500; cursor:pointer;
+  }
+  .faq-q .plus{font-family:'IBM Plex Mono', monospace; font-size:20px; color:var(--tomato); transition:transform .25s ease;}
+  .faq-item.open .plus{transform:rotate(45deg);}
+  .faq-a{
+    max-height:0; overflow:hidden; transition:max-height .3s ease;
+    font-size:15px; line-height:1.6; opacity:0.8;
+  }
+  .faq-item.open .faq-a{max-height:200px; margin-top:14px;}
+
+  /* ---------- FOOTER CTA ---------- */
+  .final-cta{text-align:center; padding:100px 0 60px;}
+  .final-cta h2{font-size:clamp(30px,5vw,52px); max-width:700px; margin:0 auto 30px;}
+  footer{border-top:1px solid var(--line); padding:36px 0; font-size:13.5px; opacity:0.65;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">seven<span>day</span></div>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#sample">Sample week</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#pricing" class="nav-cta">Get this week's plan</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Self-serve weekly meal plans</div>
+    <h1>Your whole week of eating, <em>decided already.</em></h1>
+    <p class="hero-sub">Seven days of real meals, a shopping list sorted by aisle, and the macros already worked out — so the only decision left is what to eat first.</p>
+    <div class="hero-actions">
+      <a href="#pricing" class="btn-primary">See this week's menu — $19</a>
+      <span class="price-note">// new menu drops every Sunday</span>
+    </div>
+
+    <div class="week-strip">
+      <div class="day-card">
+        <span class="day-label">Mon</span>
+        <div class="day-meal">Miso-glazed salmon, charred broccolini</div>
+        <div class="day-macro">520 kcal · 41p / 34c / 22f</div>
+      </div>
+      <div class="day-card">
+        <span class="day-label">Tue</span>
+        <div class="day-meal">Turmeric chicken, herbed farro</div>
+        <div class="day-macro">560 kcal · 44p / 52c / 16f</div>
+      </div>
+      <div class="day-card">
+        <span class="day-label">Wed</span>
+        <div class="day-meal">Lentil & smoked paprika stew</div>
+        <div class="day-macro">470 kcal · 26p / 58c / 14f</div>
+      </div>
+      <div class="day-card">
+        <span class="day-label">Thu</span>
+        <div class="day-meal">Seared tofu, sesame greens, rice</div>
+        <div class="day-macro">490 kcal · 28p / 49c / 18f</div>
+      </div>
+      <div class="day-card">
+        <span class="day-label">Fri</span>
+        <div class="day-meal">Lemon herb cod, roasted fennel</div>
+        <div class="day-macro">440 kcal · 39p / 27c / 17f</div>
+      </div>
+      <div class="day-card">
+        <span class="day-label">Sat</span>
+        <div class="day-meal">Grass-fed steak, chimichurri slaw</div>
+        <div class="day-macro">610 kcal · 46p / 24c / 32f</div>
+      </div>
+      <div class="day-card">
+        <span class="day-label">Sun</span>
+        <div class="day-meal">Sunday reset bowl — greens, eggs, avocado</div>
+        <div class="day-macro">500 kcal · 30p / 33c / 26f</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">How it works</div>
+      <h2>Three steps, then it's just cooking.</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>Pick your week</h3>
+        <p>Every Sunday we publish a new seven-day plan — built around real food, in season, portioned for one goal: eating well without thinking about it twice.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>Get your list</h3>
+        <p>Your shopping list is grouped by aisle, not by recipe — so one trip covers all seven days, and nothing gets bought twice.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>Cook on your schedule</h3>
+        <p>Every meal comes with a straight-through recipe and macros already counted. Swap a day, repeat a favorite — the plan bends to your week, not the other way around.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sample">
+  <div class="wrap">
+    <div class="showcase">
+      <div>
+        <div class="section-tag" style="color:var(--yellow);">This week's menu</div>
+        <h2>Built around what's actually in season, right now.</h2>
+        <p>No mystery ingredients, no recipes that need a special trip. Every plan is designed around produce that's good this week, with substitutions listed for common allergies and preferences.</p>
+        <div class="tag-list">
+          <span class="tag">2,000 avg kcal/day</span>
+          <span class="tag">high-protein</span>
+          <span class="tag">dairy-free swaps</span>
+          <span class="tag">30-min meals</span>
+        </div>
+      </div>
+      <div class="mock-card">
+        <div class="mock-row"><span class="m-day">Mon — Salmon & broccolini</span><span class="m-cal">520 kcal</span></div>
+        <div class="mock-row"><span class="m-day">Tue — Turmeric chicken</span><span class="m-cal">560 kcal</span></div>
+        <div class="mock-row"><span class="m-day">Wed — Lentil stew</span><span class="m-cal">470 kcal</span></div>
+        <div class="mock-row"><span class="m-day">Thu — Sesame tofu bowl</span><span class="m-cal">490 kcal</span></div>
+        <div class="mock-row"><span class="m-day">Fri — Lemon herb cod</span><span class="m-cal">440 kcal</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">Pricing</div>
+      <h2>One plan. No subscription trap.</h2>
+    </div>
+    <div class="price-card">
+      <div class="price-top">
+        <div>
+          <div class="section-tag" style="margin-bottom:6px;">This week's plan</div>
+        </div>
+        <div class="amount">$19<sup>/week</sup></div>
+      </div>
+      <p style="opacity:0.75; font-size:15px; line-height:1.5;">Pay only for the weeks you want. Nothing renews unless you come back for another one.</p>
+      <ul class="price-list">
+        <li>7 full days of meals, breakfast through dinner</li>
+        <li>Aisle-sorted shopping list, one trip covers it all</li>
+        <li>Calories and macros worked out per meal</li>
+        <li>Swap or skip any day without losing the plan</li>
+      </ul>
+      <a href="#" class="btn-primary">Get this week's plan</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">From people already eating better</div>
+      <h2>What a real week looks like.</h2>
+    </div>
+    <div class="quotes">
+      <div class="quote">
+        <p>"I stopped standing in front of the fridge deciding nothing. The list does the thinking, I just cook."</p>
+        <div class="who">— Week 6 subscriber</div>
+      </div>
+      <div class="quote">
+        <p>"First plan that didn't assume I had two hours free every night. Everything's done in half an hour."</p>
+        <div class="who">— Week 11 subscriber</div>
+      </div>
+      <div class="quote">
+        <p>"I only buy the weeks I need. No guilt when a busy week means I skip one."</p>
+        <div class="who">— Week 3 subscriber</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">Questions</div>
+      <h2>Before you start.</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q"><span>Do I have to subscribe?</span><span class="plus">+</span></div>
+        <div class="faq-a">No. Each week's plan is a one-time purchase. Buy the weeks you want, skip the ones you don't — nothing auto-renews.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span>Can I get plans for allergies or dietary needs?</span><span class="plus">+</span></div>
+        <div class="faq-a">Every plan lists dairy-free and gluten-free swaps for each meal, so you can adjust without needing a whole separate plan.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span>What if I don't like a meal in the plan?</span><span class="plus">+</span></div>
+        <div class="faq-a">Swap any single day for one from our backup list at no extra cost — your shopping list updates to match.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span>How much cooking experience do I need?</span><span class="plus">+</span></div>
+        <div class="faq-a">None. Every recipe is written step-by-step and takes 30 minutes or less, start to finish.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="wrap">
+    <h2>Stop deciding what's for dinner. Start this week's plan.</h2>
+    <a href="#pricing" class="btn-primary">Get this week's plan — $19</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+    <span>sevenday © 2026</span>
+    <span>new menu every sunday</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.querySelector('.faq-q').addEventListener('click', ()=>{
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!isOpen) item.classList.add('open');
+    });
+  });
+</script>
+
+</body>
+</html>
